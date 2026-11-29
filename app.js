@@ -1,0 +1,78 @@
+(() => {
+  const cfg = window.APP_CONFIG || {};
+  const $ = id => document.getElementById(id);
+  const state = { client:null, user:null, isAdmin:false, orgs:[], news:[], content:{} };
+  const titles = {
+    home:["Bienvenido","Centro de organizaciones y sistemas del servidor."],
+    organizations:["Organizaciones","Directorio de organizaciones del roleplay."],
+    announcements:["Anuncios oficiales","Novedades y comunicados de la comunidad."],
+    admin:["Panel administrativo","Administración central de la plataforma."],
+    members:["Miembros y permisos","Control de acceso a espacios privados."]
+  };
+  function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2800)}
+  function notice(msg){$("notice").textContent=msg;$("notice").classList.remove("hidden")}
+  function clearNotice(){$("notice").classList.add("hidden")}
+  function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+  function go(view){document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));$("view-"+view).classList.remove("hidden");document.querySelectorAll(".nav[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===view));$("pageTitle").textContent=titles[view][0];$("pageSubtitle").textContent=titles[view][1]}
+  document.querySelectorAll(".nav[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
+  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+  document.querySelectorAll(".admin-tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".admin-tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".admin-pane").forEach(x=>x.classList.add("hidden"));$("admin-"+b.dataset.adminTab).classList.remove("hidden")}));
+  function adminUI(){document.querySelectorAll(".admin-only").forEach(x=>x.classList.toggle("hidden",!state.isAdmin));$("rolePill").textContent=state.isAdmin?"ADMINISTRADOR":state.user?"USUARIO":"VISITANTE";$("loginBtn").classList.toggle("hidden",!!state.user);$("logoutBtn").classList.toggle("hidden",!state.user);$("authLabel").textContent=state.user?(state.user.user_metadata?.full_name||state.user.email||"Sesión activa"):"Sesión no iniciada"}
+  async function loadData(){
+    const [orgRes,newsRes,contentRes]=await Promise.all([
+      state.client.from("organizations").select("*").order("created_at",{ascending:false}),
+      state.client.from("announcements").select("*").eq("enabled",true).order("created_at",{ascending:false}),
+      state.client.from("app_settings").select("key,value")
+    ]);
+    if(orgRes.error) throw orgRes.error;
+    state.orgs=orgRes.data||[];state.news=newsRes.error?[]:(newsRes.data||[]);
+    state.content={};(contentRes.data||[]).forEach(x=>state.content[x.key]=x.value);
+    render();
+  }
+  function orgCard(o){return `<article class="org-card"><div class="org-cover">${o.logo_url?`<img src="${esc(o.logo_url)}" alt="Logo de ${esc(o.name)}">`:"LF"}</div><div class="org-info"><h3>${esc(o.name)}</h3><p>${esc(o.description||"Información próximamente.")}</p><span class="tag">${esc(o.category||"ORGANIZACIÓN")}</span></div></article>`}
+  function render(){
+    $("brandName").textContent=state.content.site_name||"LA FONDA COLOMBIANA";
+    $("welcomeTitle").textContent=state.content.welcome_title||"Una ciudad. Muchas historias.";
+    $("welcomeText").textContent=state.content.welcome_text||"Consulta las organizaciones registradas y accede a los espacios autorizados de tu grupo.";
+    $("statOrgs").textContent=state.orgs.filter(x=>x.status!=="inactive").length;
+    $("statNews").textContent=state.news.length;
+    const visible=state.orgs.filter(x=>x.status!=="inactive");
+    $("homeOrganizations").innerHTML=visible.length?visible.slice(0,3).map(orgCard).join(""):'<div class="callout">Aún no hay organizaciones publicadas.</div>';
+    $("organizationGrid").innerHTML=visible.length?visible.map(orgCard).join(""):'<div class="callout">Aún no hay organizaciones publicadas.</div>';
+    $("announcementList").innerHTML=state.news.length?state.news.map(n=>`<article class="callout"><b>${esc(n.title)}</b><p>${esc(n.content)}</p></article>`).join(""):'<div class="callout">No hay anuncios activos.</div>';
+    $("adminOrgCount").textContent=state.orgs.length;$("adminNewsCount").textContent=state.news.length;
+    $("adminOrgList").innerHTML=state.orgs.map(o=>`<div class="admin-row"><div><b>${esc(o.name)}</b><small>${esc(o.category||"Sin categoría")} · ${o.status==="inactive"?"Oculta":"Visible"}</small></div><div class="row-actions"><button class="small-btn" data-edit-org="${o.id}">Editar</button><button class="small-btn delete" data-delete-org="${o.id}">Eliminar</button></div></div>`).join("")||'<p class="muted">Todavía no hay organizaciones.</p>';
+    $("adminNewsList").innerHTML=state.news.map(n=>`<div class="admin-row"><div><b>${esc(n.title)}</b><small>Publicado</small></div><button class="small-btn delete" data-delete-news="${n.id}">Eliminar</button></div>`).join("")||'<p class="muted">No hay anuncios activos.</p>';
+    $("supabaseStatus").textContent="Conectado";
+    $("cfgSiteName").value=state.content.site_name||"LA FONDA COLOMBIANA RP";
+    $("cfgWelcomeTitle").value=state.content.welcome_title||"Una ciudad. Muchas historias.";
+    $("cfgWelcomeText").value=state.content.welcome_text||"Consulta las organizaciones registradas y accede a los espacios autorizados de tu grupo.";
+    $("cfgHeroImage").value=state.content.hero_image||"";$("cfgAccent").value=state.content.accent||"#39e879";
+  }
+  function requireAdmin(){if(!state.isAdmin){notice("Tu cuenta no tiene permisos de administrador.");return false}clearNotice();return true}
+  $("loginBtn").onclick=async()=>{const {error}=await state.client.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin}});if(error)notice(error.message)};
+  $("logoutBtn").onclick=async()=>{await state.client.auth.signOut();location.reload()};
+  $("newOrgBtn").onclick=()=>{if(!requireAdmin())return;$("orgForm").reset();$("orgId").value="";$("orgEditorTitle").textContent="Nueva organización";$("orgEditor").classList.remove("hidden")};
+  $("cancelOrgBtn").onclick=()=>$("orgEditor").classList.add("hidden");
+  $("orgForm").onsubmit=async e=>{e.preventDefault();if(!requireAdmin())return;const id=$("orgId").value;const row={name:$("orgName").value.trim(),category:$("orgCategory").value.trim(),logo_url:$("orgLogo").value.trim()||null,status:$("orgStatus").value,description:$("orgDescription").value.trim()};const q=id?state.client.from("organizations").update(row).eq("id",id):state.client.from("organizations").insert({...row,created_by:state.user.id});const {error}=await q;if(error){notice("No se pudo guardar: "+error.message);return}$("orgEditor").classList.add("hidden");await loadData();toast("Organización guardada")};
+  $("adminOrgList").addEventListener("click",async e=>{
+    const edit=e.target.closest("[data-edit-org]");const del=e.target.closest("[data-delete-org]");
+    if(edit){if(!requireAdmin())return;const o=state.orgs.find(x=>String(x.id)===edit.dataset.editOrg);if(!o)return;$("orgId").value=o.id;$("orgName").value=o.name||"";$("orgCategory").value=o.category||"";$("orgLogo").value=o.logo_url||"";$("orgStatus").value=o.status||"active";$("orgDescription").value=o.description||"";$("orgEditorTitle").textContent="Editar organización";$("orgEditor").classList.remove("hidden")}
+    if(del&&requireAdmin()&&confirm("¿Eliminar esta organización?")){const {error}=await state.client.from("organizations").delete().eq("id",del.dataset.deleteOrg);if(error)notice(error.message);else{await loadData();toast("Organización eliminada")}}
+  });
+  $("contentForm").onsubmit=async e=>{e.preventDefault();if(!requireAdmin())return;const values={site_name:$("cfgSiteName").value,welcome_title:$("cfgWelcomeTitle").value,welcome_text:$("cfgWelcomeText").value,hero_image:$("cfgHeroImage").value,accent:$("cfgAccent").value};for(const [key,value] of Object.entries(values)){const {error}=await state.client.from("app_settings").upsert({key,value},{onConflict:"key"});if(error){notice("Error guardando "+key+": "+error.message);return}}await loadData();toast("Contenido actualizado")};
+  $("newNewsBtn").onclick=()=>{if(!requireAdmin())return;$("newsForm").reset();$("newsId").value="";$("newsEditor").classList.remove("hidden")};
+  $("cancelNewsBtn").onclick=()=>$("newsEditor").classList.add("hidden");
+  $("newsForm").onsubmit=async e=>{e.preventDefault();if(!requireAdmin())return;const row={title:$("newsTitle").value.trim(),content:$("newsBody").value.trim(),image_url:$("newsImage").value.trim()||null,enabled:true};const {error}=await state.client.from("announcements").insert(row);if(error){notice(error.message);return}$("newsEditor").classList.add("hidden");await loadData();toast("Anuncio publicado")};
+  $("adminNewsList").addEventListener("click",async e=>{const b=e.target.closest("[data-delete-news]");if(b&&requireAdmin()&&confirm("¿Desactivar este anuncio?")){const {error}=await state.client.from("announcements").update({enabled:false}).eq("id",b.dataset.deleteNews);if(error)notice(error.message);else{await loadData();toast("Anuncio desactivado")}}});
+  async function start(){
+    if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY||cfg.SUPABASE_ANON_KEY.includes("PEGA_AQUI")){notice("Falta configurar la publishable key en config.js.");$("supabaseStatus").textContent="Falta configurar";return}
+    state.client=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+    const {data:{session}}=await state.client.auth.getSession();state.user=session?.user||null;
+    if(state.user){const {data:admin,error}=await state.client.from("platform_admins").select("user_id").eq("user_id",state.user.id).maybeSingle();if(!error)state.isAdmin=!!admin}
+    adminUI();
+    try{await loadData()}catch(err){$("supabaseStatus").textContent="Revisar SQL/RLS";notice("La conexión con Supabase responde, pero faltan permisos o tablas: "+err.message)}
+    state.client.auth.onAuthStateChange(async(_event,session)=>{state.user=session?.user||null;state.isAdmin=false;if(state.user){const {data}=await state.client.from("platform_admins").select("user_id").eq("user_id",state.user.id).maybeSingle();state.isAdmin=!!data}adminUI();try{await loadData()}catch(e){notice(e.message)}});
+  }
+  start();
+})();
