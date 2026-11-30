@@ -1,4 +1,3 @@
-
 (() => {
   const cfg = window.APP_CONFIG || {};
   const $ = id => document.getElementById(id);
@@ -7,6 +6,8 @@
     client: null,
     user: null,
     isAdmin: false,
+    profileId: null,
+    discordId: null,
     orgs: [],
     news: [],
     content: {}
@@ -121,6 +122,74 @@
     $("authLabel").textContent = state.user
       ? (state.user.user_metadata?.full_name || state.user.email || "Sesión activa")
       : "Sesión no iniciada";
+  }
+
+  // =====================================
+  // CREACIÓN Y ACTUALIZACIÓN DEL PERFIL
+  // =====================================
+
+  async function ensureProfile(user) {
+    if (!user) {
+      state.profileId = null;
+      state.discordId = null;
+      return null;
+    }
+
+    // Obtener el Discord ID desde la vinculación verificada.
+    const { data: discordId, error: discordError } =
+      await state.client.rpc("current_discord_id");
+
+    if (discordError) {
+      throw new Error(
+        "No se pudo obtener tu Discord verificado: " +
+        discordError.message
+      );
+    }
+
+    if (!discordId) {
+      throw new Error(
+        "Primero debes vincular y verificar tu cuenta de Roblox."
+      );
+    }
+
+    const metadata = user.user_metadata || {};
+
+    const displayName =
+      metadata.global_name ||
+      metadata.full_name ||
+      metadata.name ||
+      metadata.username ||
+      "Usuario";
+
+    const avatarUrl =
+      metadata.avatar_url ||
+      metadata.picture ||
+      null;
+
+    const profile = {
+      id: user.id,
+      discord_user_id: String(discordId),
+      display_name: displayName,
+      avatar_url: avatarUrl
+    };
+
+    const { data, error } = await state.client
+      .from("profiles")
+      .upsert(profile, { onConflict: "id" })
+      .select("id, discord_user_id")
+      .single();
+
+    if (error) {
+      throw new Error(
+        "No se pudo crear o actualizar tu perfil: " +
+        error.message
+      );
+    }
+
+    state.profileId = data.id;
+    state.discordId = data.discord_user_id;
+
+    return data.id;
   }
 
   async function loadData() {
@@ -372,7 +441,10 @@
 
       $("robloxForm").classList.add("hidden");
 
-      toast("Cuenta Roblox vinculada correctamente.");
+      // Crear el perfil después de verificar Roblox.
+      await ensureProfile(state.user);
+
+      toast("Cuenta Roblox vinculada y perfil actualizado.");
 
     } catch (error) {
       showRobloxStatus("Error: " + error.message);
@@ -428,6 +500,21 @@
       return;
     }
 
+    // Asegurarse de que exista un perfil antes de crear la organización.
+    let profileId;
+
+    try {
+      profileId = await ensureProfile(state.user);
+    } catch (error) {
+      notice(error.message);
+      return;
+    }
+
+    if (!profileId) {
+      notice("No se encontró tu perfil de usuario.");
+      return;
+    }
+
     // Comprobar que el líder tenga Roblox verificado.
     const { data: verified, error: verifyError } =
       await state.client.rpc("is_verified_discord", {
@@ -461,7 +548,7 @@
         ? state.client.from("organizations").update(row).eq("id", id)
         : state.client.from("organizations").insert({
             ...row,
-            created_by: state.user.id
+            created_by: profileId
           });
 
       const { error } = await q;
@@ -638,13 +725,19 @@
     state.user = session?.user || null;
 
     if (state.user) {
+      try {
+        await ensureProfile(state.user);
+      } catch (error) {
+        console.warn("Perfil pendiente:", error.message);
+      }
+
       const { data: admin, error } = await state.client
         .from("platform_admins")
         .select("user_id")
         .eq("user_id", state.user.id)
         .maybeSingle();
 
-      if (!error) state.isAdmin = !!admin;
+            if (!error) state.isAdmin = !!admin;
     }
 
     adminUI();
@@ -659,34 +752,43 @@
       );
     }
 
-    state.client.auth.onAuthStateChange(async (_event, session) => {
+    state.client.auth.onAuthStateChange((_event, session) => {
       state.user = session?.user || null;
       state.isAdmin = false;
+      state.profileId = null;
+      state.discordId = null;
 
-      if (state.user) {
-        const { data } = await state.client
-          .from("platform_admins")
-          .select("user_id")
-          .eq("user_id", state.user.id)
-          .maybeSingle();
+      Promise.resolve().then(async () => {
+        if (state.user) {
+          try {
+            await ensureProfile(state.user);
+          } catch (error) {
+            console.warn("Perfil pendiente:", error.message);
+          }
 
-        state.isAdmin = !!data;
-      }
+          const { data } = await state.client
+            .from("platform_admins")
+            .select("user_id")
+            .eq("user_id", state.user.id)
+            .maybeSingle();
 
-      adminUI();
+          state.isAdmin = !!data;
+        }
 
-      if (!state.user && !$("view-profile").classList.contains("hidden")) {
-        go("home");
-      }
+        adminUI();
 
-      try {
-        await loadData();
-      } catch (e) {
-        notice(e.message);
-      }
+        if (!state.user && !$("view-profile").classList.contains("hidden")) {
+          go("home");
+        }
+
+        try {
+          await loadData();
+        } catch (e) {
+          notice(e.message);
+        }
+      });
     });
   }
 
   start();
 })();
-                                    
