@@ -159,11 +159,44 @@
               <h3 id="orgEditorTitle">Nueva organización</h3>
               <form id="orgForm" class="form-grid">
                 <input type="hidden" id="orgId">
-                <label>Nombre<input id="orgName" required maxlength="80"></label>
-                <label>Categoría<input id="orgCategory" maxlength="50" placeholder="Ej. Organización"></label>
-                <label>URL del logo o imagen<input id="orgLogo" type="url" placeholder="https://..."></label>
-                <label>Estado<select id="orgStatus"><option value="active">Visible</option><option value="inactive">Oculta</option></select></label>
-                <label class="wide">Descripción<textarea id="orgDescription" rows="4"></textarea></label>
+
+                <label>Nombre
+                  <input id="orgName" required maxlength="80">
+                </label>
+
+                <label>Categoría
+                  <input id="orgCategory" maxlength="50" placeholder="Ej. Organización">
+                </label>
+
+                <label>URL del logo o imagen
+                  <input id="orgLogo" type="url" placeholder="https://...">
+                </label>
+
+                <label>ID numérico de Discord del líder
+                  <input
+                    id="orgLeaderDiscord"
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]{17,20}"
+                    minlength="17"
+                    maxlength="20"
+                    placeholder="Ej. 123456789012345678"
+                    required
+                  >
+                  <small>Introduce el ID de Discord del líder. Debe tener entre 17 y 20 números y estar vinculado a Roblox verificado.</small>
+                </label>
+
+                <label>Estado
+                  <select id="orgStatus">
+                    <option value="active">Visible</option>
+                    <option value="inactive">Oculta</option>
+                  </select>
+                </label>
+
+                <label class="wide">Descripción
+                  <textarea id="orgDescription" rows="4"></textarea>
+                </label>
+
                 <div class="wide form-actions">
                   <button class="btn btn-primary">Guardar</button>
                   <button type="button" id="cancelOrgBtn" class="btn btn-quiet">Cancelar</button>
@@ -225,7 +258,7 @@
           <p>Los accesos por organización se asignan en Supabase y se verifican en el servidor.</p>
         </div>
       </div>
-      <div class="callout">Este módulo se habilitará sobre la tabla org_members cuando estén configuradas las políticas de acceso por organización. No se concederán permisos desde el navegador.</div>
+      <div class="callout">Este módulo se habilitará sobre la tabla organization_members cuando estén configuradas las políticas de acceso por organización. No se concederán permisos desde el navegador.</div>
     </section>
 
     <footer>LA FONDA COLOMBIANA RP · SISTEMA DE ROLEPLAY</footer>
@@ -238,5 +271,5 @@
 <script src="./config.js"></script>
 <script src="./app.js"></script>
 </body>
-                </html>
-                
+                  </html>
+                    
