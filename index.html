@@ -1,11 +1,10 @@
-
 <!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#07100b">
-  <title>La Fonda Colombiana RP</title>
+  <title>Mundo Ilegal · La Fonda Colombiana RP</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -13,263 +12,59 @@
   <aside class="sidebar">
     <a class="brand" href="#">
       <span class="brand-mark">LF</span>
-      <span>
-        <b id="brandName">LA FONDA COLOMBIANA</b>
-        <small>ROLEPLAY · CONTROL CENTRAL</small>
-      </span>
+      <span><b id="brandName">LA FONDA COLOMBIANA</b><small>MUNDO ILEGAL · CONTROL CENTRAL</small></span>
     </a>
-
     <div class="nav-label">PLATAFORMA</div>
     <button class="nav active" data-view="home">⌂ <span>Inicio</span></button>
     <button class="nav" data-view="profile">♙ <span>Mi perfil</span></button>
     <button class="nav" data-view="organizations">◈ <span>Organizaciones</span></button>
     <button class="nav" data-view="announcements">▤ <span>Anuncios</span></button>
-
     <div class="nav-label admin-only hidden">ADMINISTRACIÓN</div>
     <button class="nav admin-only hidden" data-view="admin">⚙ <span>Panel administrativo</span></button>
     <button class="nav admin-only hidden" data-view="members">♙ <span>Miembros y permisos</span></button>
-
-    <div class="sidebar-bottom">
-      <span class="live-dot"></span> Plataforma conectada<br>
-      <small id="authLabel">Sesión no iniciada</small>
-    </div>
+    <div class="sidebar-bottom"><span class="live-dot"></span> Plataforma conectada<br><small id="authLabel">Sesión no iniciada</small></div>
   </aside>
-
   <main>
     <header class="topbar">
-      <div>
-        <div class="eyebrow">LA FONDA COLOMBIANA RP</div>
-        <h1 id="pageTitle">Bienvenido</h1>
-        <p id="pageSubtitle">Centro de organizaciones y sistemas del servidor.</p>
-      </div>
-      <div class="top-actions">
-        <span id="rolePill" class="pill">VISITANTE</span>
-        <button id="loginBtn" class="btn btn-primary">Entrar con Discord</button>
-        <button id="logoutBtn" class="btn btn-quiet hidden">Salir</button>
-      </div>
+      <div><div class="eyebrow">LA FONDA COLOMBIANA RP</div><h1 id="pageTitle">Bienvenido</h1><p id="pageSubtitle">Centro de organizaciones y sistemas del servidor.</p></div>
+      <div class="top-actions"><span id="rolePill" class="pill">VISITANTE</span><button id="loginBtn" class="btn btn-primary">Entrar con Discord</button><button id="logoutBtn" class="btn btn-quiet hidden">Salir</button></div>
     </header>
-
     <div id="notice" class="notice hidden"></div>
-
     <section id="view-home" class="view">
-      <div class="hero">
-        <div class="hero-copy">
-          <span class="eyebrow">SISTEMA DE ROLEPLAY</span>
-          <h2 id="welcomeTitle">Una ciudad. Muchas historias.</h2>
-          <p id="welcomeText">Consulta las organizaciones registradas y accede a los espacios autorizados de tu grupo.</p>
-          <button class="btn btn-primary" data-go="organizations">Explorar organizaciones</button>
-        </div>
-        <div class="hero-emblem">LF<span>RP</span></div>
-      </div>
-
-      <div class="stats">
-        <article class="stat"><small>ORGANIZACIONES</small><b id="statOrgs">—</b><span>Registradas</span></article>
-        <article class="stat"><small>ESTADO DEL SISTEMA</small><b class="green">EN LÍNEA</b><span>Servicios principales</span></article>
-        <article class="stat"><small>ANUNCIOS</small><b id="statNews">—</b><span>Publicaciones activas</span></article>
-      </div>
-
-      <div class="section-heading">
-        <div><span class="eyebrow">DIRECTORIO</span><h2>Organizaciones destacadas</h2></div>
-        <button class="text-btn" data-go="organizations">Ver todas →</button>
-      </div>
+      <div class="hero"><div class="hero-copy"><span class="eyebrow">SISTEMA DE ROLEPLAY</span><h2 id="welcomeTitle">Una ciudad. Muchas historias.</h2><p id="welcomeText">Consulta las organizaciones registradas y accede a los espacios autorizados de tu grupo.</p><button class="btn btn-primary" data-go="organizations">Explorar organizaciones</button></div><div class="hero-emblem">LF<span>RP</span></div></div>
+      <div class="stats"><article class="stat"><small>ORGANIZACIONES</small><b id="statOrgs">—</b><span>Registradas</span></article><article class="stat"><small>ESTADO DEL SISTEMA</small><b class="green">EN LÍNEA</b><span>Servicios principales</span></article><article class="stat"><small>ANUNCIOS</small><b id="statNews">—</b><span>Publicaciones activas</span></article></div>
+      <div class="section-heading"><div><span class="eyebrow">DIRECTORIO</span><h2>Organizaciones destacadas</h2></div><button class="text-btn" data-go="organizations">Ver todas →</button></div>
       <div id="homeOrganizations" class="org-grid"></div>
     </section>
-
     <section id="view-profile" class="view hidden">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">CUENTA PERSONAL</span>
-          <h2>Mi perfil</h2>
-          <p>Administra la vinculación de tu cuenta de Roblox.</p>
-        </div>
-      </div>
-
-      <div class="callout">
-        <h3>Vinculación de Roblox</h3>
-        <p>Vincula tu cuenta de Roblox para participar en los sistemas de Mundo Ilegal.</p>
-
-        <div id="robloxStatus">Comprobando vinculación...</div>
-
-        <div id="robloxForm">
-          <label for="robloxUsername">Nombre de usuario de Roblox</label>
-          <input id="robloxUsername" type="text" maxlength="50" placeholder="Escribe tu usuario de Roblox">
-
-          <button class="btn btn-primary" id="robloxGenerate" type="button">
-            Generar código
-          </button>
-
-          <div id="robloxCodeArea" class="hidden">
-            <p>Coloca este código en la descripción pública de tu perfil de Roblox:</p>
-            <h2 id="robloxCode"></h2>
-
-            <button class="btn btn-primary" id="robloxVerify" type="button">
-              Verificar mi cuenta
-            </button>
-          </div>
-        </div>
-      </div>
+      <div class="section-heading"><div><span class="eyebrow">CUENTA PERSONAL</span><h2>Mi perfil</h2><p>Vincula tu cuenta de Roblox para participar en los sistemas.</p></div></div>
+      <div class="callout"><h3>Vinculación de Roblox</h3><div id="robloxStatus">Inicia sesión con Discord para comenzar.</div><div id="robloxForm"><label for="robloxUsername">Nombre de usuario de Roblox</label><input id="robloxUsername" maxlength="50" placeholder="Tu usuario de Roblox"><button class="btn btn-primary" id="robloxGenerate" type="button">Generar código</button><div id="robloxCodeArea" class="hidden"><p>Coloca este código en la descripción pública de tu perfil Roblox:</p><h2 id="robloxCode"></h2><button class="btn btn-primary" id="robloxVerify" type="button">Verificar mi cuenta</button></div></div></div>
     </section>
-
-    <section id="view-organizations" class="view hidden">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">DIRECTORIO OFICIAL</span>
-          <h2>Organizaciones</h2>
-          <p>Selecciona una organización para consultar su información.</p>
-        </div>
-      </div>
-      <div id="organizationGrid" class="org-grid"></div>
-    </section>
-
-    <section id="view-announcements" class="view hidden">
-      <div class="section-heading">
-        <div><span class="eyebrow">COMUNICADOS</span><h2>Anuncios oficiales</h2></div>
-      </div>
-      <div id="announcementList" class="stack"></div>
-    </section>
-
+    <section id="view-organizations" class="view hidden"><div class="section-heading"><div><span class="eyebrow">DIRECTORIO OFICIAL</span><h2>Organizaciones</h2><p>Selecciona una organización para abrir su panel privado.</p></div></div><div id="organizationGrid" class="org-grid"></div></section>
+    <section id="view-announcements" class="view hidden"><div class="section-heading"><div><span class="eyebrow">COMUNICADOS</span><h2>Anuncios oficiales</h2></div></div><div id="announcementList" class="stack"></div></section>
     <section id="view-admin" class="view hidden">
-      <div class="admin-layout">
-        <div class="admin-menu">
-          <button class="admin-tab active" data-admin-tab="overview">Resumen</button>
-          <button class="admin-tab" data-admin-tab="orgs">Organizaciones</button>
-          <button class="admin-tab" data-admin-tab="content">Textos e imágenes</button>
-          <button class="admin-tab" data-admin-tab="news">Anuncios</button>
-          <button class="admin-tab" data-admin-tab="settings">Configuración</button>
+      <div class="admin-layout"><div class="admin-menu"><button class="admin-tab active" data-admin-tab="overview">Resumen</button><button class="admin-tab" data-admin-tab="orgs">Organizaciones</button><button class="admin-tab" data-admin-tab="content">Textos e imágenes</button><button class="admin-tab" data-admin-tab="news">Anuncios</button><button class="admin-tab" data-admin-tab="settings">Conexiones</button></div>
+      <div class="admin-content">
+        <div id="admin-overview" class="admin-pane"><h2>Panel administrativo</h2><p class="muted">Control central de Mundo Ilegal.</p><div class="stats"><article class="stat"><small>ORGANIZACIONES</small><b id="adminOrgCount">0</b></article><article class="stat"><small>ANUNCIOS</small><b id="adminNewsCount">0</b></article></div></div>
+        <div id="admin-orgs" class="admin-pane hidden"><div class="pane-head"><div><h2>Organizaciones</h2><p class="muted">Crear, editar y retirar organizaciones.</p></div><button id="newOrgBtn" class="btn btn-primary">＋ Crear organización</button></div><div id="adminOrgList" class="admin-list"></div>
+          <div id="orgEditor" class="editor hidden"><h3 id="orgEditorTitle">Nueva organización</h3><form id="orgForm" class="form-grid"><input type="hidden" id="orgId"><label>Nombre<input id="orgName" required maxlength="80"></label><label>Categoría<input id="orgCategory" maxlength="50"></label><label>URL del logo<input id="orgLogo" type="url"></label><label>ID Discord del líder<input id="orgLeaderDiscord" inputmode="numeric" pattern="[0-9]{17,20}" minlength="17" maxlength="20" required></label><label>Estado<select id="orgStatus"><option value="active">Visible</option><option value="inactive">Oculta</option></select></label><label class="wide">Descripción<textarea id="orgDescription" rows="3"></textarea></label><div class="wide form-actions"><button class="btn btn-primary">Guardar</button><button type="button" id="cancelOrgBtn" class="btn btn-quiet">Cancelar</button></div></form></div>
         </div>
-
-        <div class="admin-content">
-          <div id="admin-overview" class="admin-pane">
-            <h2>Panel administrativo</h2>
-            <p class="muted">Control central de la plataforma.</p>
-            <div class="stats">
-              <article class="stat"><small>ORGANIZACIONES</small><b id="adminOrgCount">0</b></article>
-              <article class="stat"><small>ANUNCIOS</small><b id="adminNewsCount">0</b></article>
-            </div>
-            <div class="callout">Los cambios de contenido se guardan en Supabase. Las operaciones administrativas se validan con la sesión y las políticas RLS.</div>
-          </div>
-
-          <div id="admin-orgs" class="admin-pane hidden">
-            <div class="pane-head">
-              <div><h2>Administrar organizaciones</h2><p class="muted">Crear, editar, publicar o retirar fichas.</p></div>
-              <button id="newOrgBtn" class="btn btn-primary">＋ Crear organización</button>
-            </div>
-            <div id="adminOrgList" class="admin-list"></div>
-            <div id="orgEditor" class="editor hidden">
-              <h3 id="orgEditorTitle">Nueva organización</h3>
-              <form id="orgForm" class="form-grid">
-                <input type="hidden" id="orgId">
-
-                <label>Nombre
-                  <input id="orgName" required maxlength="80">
-                </label>
-
-                <label>Categoría
-                  <input id="orgCategory" maxlength="50" placeholder="Ej. Organización">
-                </label>
-
-                <label>URL del logo o imagen
-                  <input id="orgLogo" type="url" placeholder="https://...">
-                </label>
-
-                <label>ID numérico de Discord del líder
-                  <input
-                    id="orgLeaderDiscord"
-                    type="text"
-                    inputmode="numeric"
-                    pattern="[0-9]{17,20}"
-                    minlength="17"
-                    maxlength="20"
-                    placeholder="Ej. 123456789012345678"
-                    required
-                  >
-                  <small>Introduce el ID de Discord del líder. Debe tener entre 17 y 20 números y estar vinculado a Roblox verificado.</small>
-                </label>
-
-                <label>Estado
-                  <select id="orgStatus">
-                    <option value="active">Visible</option>
-                    <option value="inactive">Oculta</option>
-                  </select>
-                </label>
-
-                <label class="wide">Descripción
-                  <textarea id="orgDescription" rows="4"></textarea>
-                </label>
-
-                <div class="wide form-actions">
-                  <button class="btn btn-primary">Guardar</button>
-                  <button type="button" id="cancelOrgBtn" class="btn btn-quiet">Cancelar</button>
-                </div>
-              </form>
-            </div>
-          </div>
-
-          <div id="admin-content" class="admin-pane hidden">
-            <h2>Textos e imágenes de la web</h2>
-            <p class="muted">Edita los textos principales sin modificar archivos del repositorio.</p>
-            <form id="contentForm" class="form-grid">
-              <label>Nombre de la plataforma<input id="cfgSiteName"></label>
-              <label>Título principal<input id="cfgWelcomeTitle"></label>
-              <label class="wide">Texto de bienvenida<textarea id="cfgWelcomeText" rows="3"></textarea></label>
-              <label>URL de imagen principal<input id="cfgHeroImage" type="url" placeholder="https://..."></label>
-              <label>Color principal<input id="cfgAccent" type="color" value="#39e879"></label>
-              <div class="wide form-actions"><button class="btn btn-primary">Guardar contenido</button></div>
-            </form>
-          </div>
-
-          <div id="admin-news" class="admin-pane hidden">
-            <div class="pane-head">
-              <div><h2>Anuncios</h2><p class="muted">Publica comunicados visibles para la comunidad.</p></div>
-              <button id="newNewsBtn" class="btn btn-primary">＋ Nuevo anuncio</button>
-            </div>
-            <div id="adminNewsList" class="admin-list"></div>
-            <div id="newsEditor" class="editor hidden">
-              <form id="newsForm" class="form-grid">
-                <input type="hidden" id="newsId">
-                <label>Título<input id="newsTitle" required></label>
-                <label>Imagen (URL)<input id="newsImage" type="url"></label>
-                <label class="wide">Contenido<textarea id="newsBody" rows="4" required></textarea></label>
-                <div class="wide form-actions">
-                  <button class="btn btn-primary">Guardar anuncio</button>
-                  <button type="button" id="cancelNewsBtn" class="btn btn-quiet">Cancelar</button>
-                </div>
-              </form>
-            </div>
-          </div>
-
-          <div id="admin-settings" class="admin-pane hidden">
-            <h2>Conexiones</h2>
-            <div class="connection"><b>Supabase</b><span id="supabaseStatus" class="pill">Comprobando…</span></div>
-            <div class="connection"><b>Discord OAuth</b><span class="muted">Inicio de sesión configurado en Supabase</span></div>
-            <div class="connection"><b>Bot Discord / Wispbyte</b><span class="muted">Se conecta mediante la API segura incluida en este proyecto</span></div>
-            <div class="connection"><b>ER:LC API</b><span class="muted">Requiere credenciales guardadas como secretos en el backend</span></div>
-            <p class="hint">Nunca pegues tokens privados, service_role ni claves secretas en el navegador o en GitHub.</p>
-          </div>
-        </div>
-      </div>
+        <div id="admin-content" class="admin-pane hidden"><h2>Textos e imágenes</h2><form id="contentForm" class="form-grid"><label>Nombre<input id="cfgSiteName"></label><label>Título principal<input id="cfgWelcomeTitle"></label><label class="wide">Bienvenida<textarea id="cfgWelcomeText" rows="3"></textarea></label><label>Imagen principal URL<input id="cfgHeroImage" type="url"></label><label>Color<input id="cfgAccent" type="color" value="#39e879"></label><div class="wide form-actions"><button class="btn btn-primary">Guardar contenido</button></div></form></div>
+        <div id="admin-news" class="admin-pane hidden"><div class="pane-head"><h2>Anuncios</h2><button id="newNewsBtn" class="btn btn-primary">＋ Nuevo anuncio</button></div><div id="adminNewsList" class="admin-list"></div><div id="newsEditor" class="editor hidden"><form id="newsForm" class="form-grid"><label>Título<input id="newsTitle" required></label><label>Imagen URL<input id="newsImage" type="url"></label><label class="wide">Contenido<textarea id="newsBody" rows="4" required></textarea></label><div class="wide form-actions"><button class="btn btn-primary">Publicar</button><button type="button" id="cancelNewsBtn" class="btn btn-quiet">Cancelar</button></div></form></div></div>
+        <div id="admin-settings" class="admin-pane hidden"><h2>Conexiones</h2><div class="connection"><b>Supabase</b><span id="supabaseStatus" class="pill">Comprobando…</span></div><div class="connection"><b>Discord OAuth</b><span class="muted">Configurado en Supabase</span></div><div class="connection"><b>Bot / ER:LC</b><span class="muted">Conexión mediante backend seguro; nunca publiques claves privadas.</span></div></div>
+      </div></div>
     </section>
-
-    <section id="view-members" class="view hidden">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">ACCESOS</span>
-          <h2>Miembros y permisos</h2>
-          <p>Los accesos por organización se asignan en Supabase y se verifican en el servidor.</p>
-        </div>
-      </div>
-      <div class="callout">Este módulo se habilitará sobre la tabla organization_members cuando estén configuradas las políticas de acceso por organización. No se concederán permisos desde el navegador.</div>
+    <section id="view-members" class="view hidden"><h2>Miembros y permisos</h2><div id="membersAdminList" class="admin-list"></div></section>
+    <section id="view-organization" class="view hidden">
+      <div class="section-heading"><div><span class="eyebrow">ESPACIO PRIVADO</span><h2 id="orgPanelTitle">Organización</h2><p id="orgPanelDescription"></p></div><button class="btn btn-quiet" id="backOrganizations">← Volver</button></div>
+      <div class="org-panel-tabs" id="orgPanelTabs"></div>
+      <div id="orgPanelContent" class="org-panel-content"></div>
     </section>
-
-    <footer>LA FONDA COLOMBIANA RP · SISTEMA DE ROLEPLAY</footer>
+    <footer>LA FONDA COLOMBIANA RP · MUNDO ILEGAL</footer>
   </main>
 </div>
-
 <div id="toast" class="toast hidden"></div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
 <script src="./app.js"></script>
-</body>
-                  </html>
-                    
+</body></html>
