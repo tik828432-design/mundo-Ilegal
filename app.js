@@ -54,6 +54,16 @@
       return;
     }
 
+    if (view === "admin" && !state.isAdmin) {
+      notice("No tienes autorización para acceder al panel administrativo.");
+      return;
+    }
+
+    if (view === "members" && !state.isAdmin) {
+      notice("No tienes autorización para acceder a este módulo.");
+      return;
+    }
+
     if (!titles[view] || !$("view-" + view)) return;
 
     document.querySelectorAll(".view").forEach(x =>
@@ -82,6 +92,8 @@
 
   document.querySelectorAll(".admin-tab").forEach(b => {
     b.addEventListener("click", () => {
+      if (!requireAdmin()) return;
+
       document.querySelectorAll(".admin-tab").forEach(x =>
         x.classList.toggle("active", x === b)
       );
@@ -409,32 +421,65 @@
     if (!requireAdmin()) return;
 
     const id = $("orgId").value;
+    const leaderId = $("orgLeaderDiscord").value.trim();
+
+    if (!/^[0-9]{17,20}$/.test(leaderId)) {
+      notice("El ID de Discord debe tener entre 17 y 20 números.");
+      return;
+    }
+
+    // Comprobar que el líder tenga Roblox verificado.
+    const { data: verified, error: verifyError } =
+      await state.client.rpc("is_verified_discord", {
+        p_discord_id: leaderId
+      });
+
+    if (verifyError) {
+      notice("No se pudo comprobar el líder: " + verifyError.message);
+      return;
+    }
+
+    if (verified !== true) {
+      notice("El líder no tiene Discord y Roblox verificados.");
+      return;
+    }
 
     const row = {
       name: $("orgName").value.trim(),
       category: $("orgCategory").value.trim(),
       logo_url: $("orgLogo").value.trim() || null,
+      leader_discord_id: leaderId,
       status: $("orgStatus").value,
       description: $("orgDescription").value.trim()
     };
 
-    const q = id
-      ? state.client.from("organizations").update(row).eq("id", id)
-      : state.client.from("organizations").insert({
-          ...row,
-          created_by: state.user.id
-        });
+    const button = $("orgForm").querySelector('button[type="submit"], button:not([type])');
+    if (button) button.disabled = true;
 
-    const { error } = await q;
+    try {
+      const q = id
+        ? state.client.from("organizations").update(row).eq("id", id)
+        : state.client.from("organizations").insert({
+            ...row,
+            created_by: state.user.id
+          });
 
-    if (error) {
-      notice("No se pudo guardar: " + error.message);
-      return;
+      const { error } = await q;
+
+      if (error) {
+        notice("No se pudo guardar: " + error.message);
+        return;
+      }
+
+      $("orgEditor").classList.add("hidden");
+      await loadData();
+      toast("Organización guardada correctamente.");
+
+    } catch (error) {
+      notice("Error al guardar: " + error.message);
+    } finally {
+      if (button) button.disabled = false;
     }
-
-    $("orgEditor").classList.add("hidden");
-    await loadData();
-    toast("Organización guardada");
   };
 
   $("adminOrgList").addEventListener("click", async e => {
@@ -454,6 +499,7 @@
       $("orgName").value = o.name || "";
       $("orgCategory").value = o.category || "";
       $("orgLogo").value = o.logo_url || "";
+      $("orgLeaderDiscord").value = o.leader_discord_id || "";
       $("orgStatus").value = o.status || "active";
       $("orgDescription").value = o.description || "";
       $("orgEditorTitle").textContent = "Editar organización";
@@ -643,4 +689,4 @@
 
   start();
 })();
-  
+                                    
